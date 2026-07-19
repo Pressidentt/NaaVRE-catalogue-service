@@ -1,0 +1,194 @@
+assessment_version: "0.1"
+
+weights:
+  technical:
+    modality: 0.20
+    input_schema: 0.35
+    preprocessing: 0.25
+    training_requirements: 0.20
+  semantic:
+    task: 0.25
+    labels: 0.40
+    domain: 0.25
+    language: 0.10
+
+critical_caps:
+  incompatible_modality: 0
+  missing_required_input: 0
+  unavailable_preprocessing: 0
+  unsupported_training_requirements: 10
+  zero_label_semantic_overlap: 20
+
+status_thresholds:
+  highly_compatible: 85
+  compatible_with_adaptation: 70
+  partially_compatible: 50
+  weakly_compatible: 30
+
+transformations:
+  image_resize:
+    supported: true
+    penalty: 0.05
+    description: Resize the image to the model-required dimensions.
+  grayscale_to_rgb:
+    supported: true
+    penalty: 0.10
+    description: Replicate the grayscale channel to create RGB input.
+  image_to_tensor:
+    supported: true
+    penalty: 0.03
+    description: Convert the decoded image to a numerical tensor.
+  normalize:
+    supported: true
+    penalty: 0.03
+    description: Apply model-required mean and standard-deviation normalization.
+  tokenize_text:
+    supported: true
+    penalty: 0.05
+    description: Tokenize raw text using the declared tokenizer.
+
+modality_conversions:
+  grayscale-image:
+    image:
+      score: 0.90
+      transformation: grayscale_to_rgb
+
+task_aliases:
+  object-classification: image-classification
+  digit-classification: image-classification
+  clothing-classification: image-classification
+  language-modeling: causal-language-modeling
+
+task_families:
+  image-classification: classification
+  text-classification: classification
+  causal-language-modeling: language-modeling
+  text-generation: language-modeling
+  object-detection: vision-localization
+  segmentation: vision-localization
+  regression: prediction
+  retrieval: retrieval
+  clustering: unsupervised
+
+training_requirements:
+  image-classification:
+    required_field_types: [image, categorical]
+    requires_labels: true
+  text-classification:
+    required_field_types: [text, categorical]
+    requires_labels: true
+  causal-language-modeling:
+    required_field_types: [text]
+    requires_labels: false
+  text-generation:
+    required_field_types: [text]
+    requires_labels: false
+  regression:
+    required_field_types: [number]
+    requires_labels: true
+  object-detection:
+    required_field_types: [image, categorical]
+    requires_labels: true
+
+label_aliases:
+  car: automobile
+  auto: automobile
+  aeroplane: airplane
+  plane: airplane
+
+domain_aliases:
+  natural-images: natural-objects
+  small-object-images: natural-objects
+  cifar10-objects: natural-objects
+  general-object-classification: natural-objects
+  street-view-images: street-digits
+  house-number-digits: street-digits
+  optical-digit-recognition: street-digits
+  fashion-images: fashion-clothing
+  clothing-items: fashion-clothing
+  grayscale-product-images: fashion-clothing
+  wikipedia-text: encyclopedic-text
+  wikitext: encyclopedic-text
+  synthetic-stories: fiction-stories
+  simple-stories: fiction-stories
+  biomedical-qa: biomedical-text
+  pubmed: biomedical-text
+
+domain_relations:
+  natural-objects:
+    street-digits: unrelated
+    fashion-clothing: unrelated
+  street-digits:
+    natural-objects: unrelated
+    fashion-clothing: unrelated
+  fashion-clothing:
+    natural-objects: unrelated
+    street-digits: unrelated
+  encyclopedic-text:
+    fiction-stories: distant
+    biomedical-text: unrelated
+  fiction-stories:
+    encyclopedic-text: distant
+    biomedical-text: unrelated
+  biomedical-text:
+    encyclopedic-text: unrelated
+    fiction-stories: unrelated
+
+semantic:
+  relation_scores:
+    exact: 1.00
+    closely-related: 0.85
+    related: 0.65
+    distant: 0.35
+    unrelated: 0.05
+    conflicting: 0.00
+    unknown: 0.50
+  task_relation_scores:
+    same-family: 0.80
+    unrelated: 0.00
+    unknown: 0.50
+  language_scores:
+    multilingual: 0.60
+    unknown: 0.50
+  embedding_relation_thresholds:
+    exact: 0.92
+    closely_related: 0.82
+    related: 0.70
+    distant: 0.55
+  label_embedding_match_threshold: 0.86
+  label_formula_weights:
+    semantic_overlap: 0.70
+    cardinality_match: 0.20
+    mapping_quality: 0.10
+
+confidence:
+  weights:
+    metadata_coverage: 0.50
+    source_reliability: 0.30
+    semantic_analysis: 0.20
+  required_model_paths:
+    - model_id
+    - modality
+    - task
+    - input_schema.fields
+    - output_schema
+    - preprocessing
+    - domain
+  required_dataset_paths:
+    - dataset_id
+    - modality
+    - task_categories
+    - schema.fields
+    - domain
+  source_reliability:
+    torchvision-weight-metadata: 1.00
+    torchvision-transform-metadata: 1.00
+    experiment-runtime-configuration: 0.95
+    croissant: 0.95
+    huggingface-dataset-card: 0.90
+    torchvision-dataset-definition: 0.90
+    original-dataset-documentation: 0.90
+    user-supplied-validated-card: 0.90
+    manual-normalization: 0.80
+    ai-inferred-metadata: 0.60
+    unknown: 0.30
